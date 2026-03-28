@@ -1,0 +1,14 @@
+/* Lined notebook background */
+.notebook-lines {
+  background-image: 
+    /* Horizontal lines */
+    repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 39px,
+      rgba(139, 92, 46, 0.08) 39px,
+      rgba(139, 92, 46, 0.08) 40px
+    );
+  background-size: 100% 40px;
+  background-position: 0 0;
+}

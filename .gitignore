@@ -1,0 +1,24 @@
+# Dependencies
+node_modules
+
+# Build
+dist
+*.local
+
+# Vite
+.vite
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+*.log
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Debug / test coverage
+coverage
