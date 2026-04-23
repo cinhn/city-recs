@@ -1,12 +1,12 @@
 import { createBrowserRouter } from "react-router";
-import { FileExplorer } from "./components/FileExplorer";
-import { JournalCover } from "./components/JournalCover";
+import { LandingPage } from "./components/LandingPage";
+import { CityDetailPage } from "./components/CityDetailPage";
 import { AdminPanel } from "./components/AdminPanel";
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    Component: JournalCover,
+    Component: LandingPage,
   },
   {
     path: "/admin",
@@ -14,10 +14,10 @@ export const router = createBrowserRouter([
   },
   {
     path: "/country/:countryId",
-    Component: FileExplorer,
+    Component: CityDetailPage,
   },
   {
     path: "/country/:countryId/city/:cityId",
-    Component: FileExplorer,
+    Component: CityDetailPage,
   },
 ]);

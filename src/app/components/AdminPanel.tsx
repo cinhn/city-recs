@@ -89,12 +89,12 @@ export function AdminPanel() {
 
   if (!isAuthenticated) {
     return (
-      <div className="size-full bg-gradient-to-br from-stone-100 via-stone-50 to-white flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white rounded-lg shadow-2xl border-4 border-stone-300/30 p-8">
+      <div className="min-h-dvh flex-1 w-full bg-gradient-to-br from-stone-100 via-stone-50 to-white flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="w-full max-w-md bg-white rounded-lg shadow-2xl border-2 sm:border-4 border-stone-300/30 p-6 sm:p-8">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <Lock className="w-6 h-6 text-stone-700" />
-              <h2 className="font-handwriting text-3xl text-black">Admin Access</h2>
+              <h2 className="font-sans font-semibold text-3xl text-black">Admin Access</h2>
             </div>
             <button
               onClick={() => navigate('/')}
@@ -135,14 +135,15 @@ export function AdminPanel() {
   }
 
   return (
-    <div className="size-full bg-gradient-to-br from-stone-100 via-stone-50 to-white overflow-auto p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-dvh flex-1 w-full bg-gradient-to-br from-stone-100 via-stone-50 to-white overflow-auto p-4 sm:p-6 md:p-8 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div className="max-w-4xl mx-auto w-full">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="font-handwriting text-4xl text-black">Add Recommendation</h1>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8">
+          <h1 className="font-sans font-semibold text-3xl sm:text-4xl text-black">Add Recommendation</h1>
           <button
+            type="button"
             onClick={() => navigate('/')}
-            className="px-4 py-2 bg-stone-200 hover:bg-stone-300 rounded transition-colors font-body text-black flex items-center gap-2"
+            className="shrink-0 px-4 py-2.5 bg-stone-200 hover:bg-stone-300 active:bg-stone-300 rounded transition-colors font-body text-black flex items-center justify-center gap-2 touch-manipulation self-start sm:self-auto"
           >
             <X className="w-4 h-4" />
             Close
@@ -150,7 +151,7 @@ export function AdminPanel() {
         </div>
 
         {/* Add Form */}
-        <div className="bg-white rounded-lg shadow-lg border-2 border-stone-300/30 p-6 mb-8">
+        <div className="bg-white rounded-lg shadow-lg border-2 border-stone-300/30 p-4 sm:p-6 mb-6 sm:mb-8">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -267,7 +268,7 @@ export function AdminPanel() {
         {/* List of Custom Recommendations */}
         {customRecs.length > 0 && (
           <div className="bg-white rounded-lg shadow-lg border-2 border-stone-300/30 p-6">
-            <h2 className="font-handwriting text-3xl text-black mb-4">
+            <h2 className="font-sans font-semibold text-3xl text-black mb-4">
               Your Recommendations ({customRecs.length})
             </h2>
             <div className="space-y-3">
@@ -278,22 +279,23 @@ export function AdminPanel() {
                 return (
                   <div
                     key={rec.id}
-                    className="flex items-start justify-between p-4 border border-stone-200 rounded hover:bg-stone-50 transition-colors"
+                    className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between p-4 border border-stone-200 rounded hover:bg-stone-50 transition-colors"
                   >
-                    <div className="flex-1">
-                      <h3 className="font-handwriting text-xl text-black">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-sans font-semibold text-xl text-black break-words">
                         {rec.name}
                       </h3>
                       <p className="font-body text-sm text-stone-600 mb-1">
                         {city?.name}, {country?.name} • {rec.type}
                       </p>
-                      <p className="font-body text-sm text-black line-clamp-2">
+                      <p className="font-body text-sm text-black sm:line-clamp-2">
                         {rec.description}
                       </p>
                     </div>
                     <button
+                      type="button"
                       onClick={() => handleDelete(rec.id)}
-                      className="ml-4 p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                      className="self-end sm:self-start sm:ml-4 p-2.5 text-red-600 hover:bg-red-50 active:bg-red-50 rounded transition-colors touch-manipulation shrink-0"
                       title="Delete"
                     >
                       <Trash2 className="w-4 h-4" />

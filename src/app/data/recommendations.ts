@@ -6,11 +6,15 @@ export interface Recommendation {
   rating: number;
   tags: string[];
   location: string; // Google Maps search query or address
+  /** Optional thumbnail for list cards */
+  image?: string;
 }
 
 export interface City {
   id: string;
   name: string;
+  /** Hero image URL for landing page cards */
+  heroImage?: string;
   recommendations: Recommendation[];
 }
 
@@ -57,6 +61,85 @@ const mergeRecommendations = (countries: Country[]): Country[] => {
 
   return merged;
 };
+
+/** Unsplash hero images per city id (unique across dataset) */
+const CITY_HERO_IMAGES: Record<string, string> = {
+  tokyo:
+    'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1600&q=85&auto=format&fit=crop',
+  kyoto:
+    'https://images.unsplash.com/photo-1493976040374-85c648eccc8d?w=1600&q=85&auto=format&fit=crop',
+  taipei:
+    'https://images.unsplash.com/photo-1470004914212-05527e49350b?w=1600&q=85&auto=format&fit=crop',
+  jiufen:
+    'https://images.unsplash.com/photo-1598935898639-9b592432228a?w=1600&q=85&auto=format&fit=crop',
+  'sun-moon-lake':
+    'https://images.unsplash.com/photo-1590254553792-747a7f06a4fc?w=1600&q=85&auto=format&fit=crop',
+  taichung:
+    'https://images.unsplash.com/photo-1583417319070-d0fbc08b0cb9?w=1600&q=85&auto=format&fit=crop',
+  hualien:
+    'https://images.unsplash.com/photo-1596323640719-263c5b0e8a1c?w=1600&q=85&auto=format&fit=crop',
+  rome:
+    'https://images.unsplash.com/photo-1552832230-c0197dd771b6?w=1600&q=85&auto=format&fit=crop',
+  florence:
+    'https://images.unsplash.com/photo-1541370976299-4d24ebbc9077?w=1600&q=85&auto=format&fit=crop',
+  paris:
+    'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1600&q=85&auto=format&fit=crop',
+  lyon:
+    'https://images.unsplash.com/photo-1565008576549-57e63584ad5e?w=1600&q=85&auto=format&fit=crop',
+};
+
+const DEFAULT_CITY_HERO =
+  'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=85&auto=format&fit=crop';
+
+function applyCityHeroImages(countries: Country[]): Country[] {
+  return countries.map((country) => ({
+    ...country,
+    cities: country.cities.map((city) => ({
+      ...city,
+      heroImage: city.heroImage ?? CITY_HERO_IMAGES[city.id] ?? DEFAULT_CITY_HERO,
+    })),
+  }));
+}
+
+export type TabCategory = 'restaurants' | 'hotels' | 'sights';
+
+export const TAB_LABELS: Record<TabCategory, string> = {
+  restaurants: 'Restaurants',
+  hotels: 'Hotels',
+  sights: 'Sights',
+};
+
+export function recommendationMatchesTab(rec: Recommendation, tab: TabCategory): boolean {
+  switch (tab) {
+    case 'restaurants':
+      return rec.type === 'restaurant' || rec.type === 'cafe';
+    case 'hotels':
+      return rec.type === 'hotel';
+    case 'sights':
+      return (
+        rec.type === 'attraction' ||
+        rec.type === 'shop' ||
+        rec.type === 'experience'
+      );
+    default:
+      return false;
+  }
+}
+
+export function flattenCitiesWithCountry(
+  countryList: Country[],
+): { country: Country; city: City }[] {
+  return countryList.flatMap((country) =>
+    country.cities.map((city) => ({ country, city })),
+  );
+}
+
+/** Short location line for cards (first segment of address) */
+export function shortLocationLine(location: string): string {
+  const parts = location.split(',').map((s) => s.trim());
+  if (parts.length >= 2) return `${parts[0]} · ${parts[1]}`;
+  return parts[0] ?? location;
+}
 
 const baseCountries: Country[] = [
   {
@@ -596,9 +679,9 @@ const baseCountries: Country[] = [
   }
 ];
 
-export const countries = mergeRecommendations(baseCountries);
+export const countries = applyCityHeroImages(mergeRecommendations(baseCountries));
 
 // Function to refresh countries data (call this after adding new recommendations)
 export const refreshCountries = (): Country[] => {
-  return mergeRecommendations(baseCountries);
+  return applyCityHeroImages(mergeRecommendations(baseCountries));
 };
