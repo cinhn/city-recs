@@ -25,43 +25,71 @@ export function LandingPage() {
   }, [citiesFlat, query]);
 
   return (
-    <div className="min-h-dvh flex-1 w-full bg-white text-black flex flex-col lg:flex-row">
-      <aside className="shrink-0 w-full lg:w-[min(38%,420px)] lg:max-w-md border-b border-stone-200/90 lg:border-b-0 px-6 sm:px-8 lg:px-10 py-10 lg:py-16">
-        <h1 className="font-landing-title font-bold text-[2rem] sm:text-4xl leading-[0.98] tracking-tight uppercase">
-          <span className="block">Cindy&apos;s</span>
-          <span className="block">City</span>
-          <span className="block">Recs.</span>
-        </h1>
-        <p className="mt-6 text-sm sm:text-[15px] text-stone-600 leading-relaxed max-w-sm">
-          A little site to record my favourite places to visit. And yes, some of
-          the ones that are listed are countries.
-        </p>
-        <div className="mt-8 relative max-w-sm">
-          <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-stone-400"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search for a city/country"
-            className="font-landing-search w-full rounded-full border border-stone-300/90 bg-white py-2.5 pl-10 pr-4 text-sm text-black placeholder:font-landing-search placeholder:text-stone-400 outline-none ring-black/5 transition focus:border-stone-400 focus:ring-2 focus:ring-stone-200"
-            aria-label="Search cities"
-          />
+    <div className="min-h-dvh flex-1 w-full bg-white text-black antialiased flex flex-col lg:flex-row">
+      <aside
+        className={cn(
+          "shrink-0 w-full border-b border-black/[0.08] bg-white",
+          "px-6 pt-12 pb-10 sm:px-8 sm:pt-16 sm:pb-12",
+          "lg:flex lg:min-h-dvh lg:w-[min(38%,26rem)] lg:max-w-none lg:flex-col lg:border-b-0",
+          "lg:px-10 lg:pt-16 lg:pb-10 xl:px-12",
+          "lg:sticky lg:top-0 lg:self-start",
+        )}
+      >
+        <div className="flex min-h-0 flex-1 flex-col">
+          <h1 className="font-landing-title text-[1.75rem] !font-normal leading-[0.95] tracking-[-0.02em] sm:text-4xl sm:leading-[0.96]">
+            <span className="block uppercase">Cindy&apos;s</span>
+            <span className="mt-0.5 block uppercase">City</span>
+            <span className="mt-0.5 block uppercase">Recs.</span>
+          </h1>
+          <p className="mt-7 max-w-[16.5rem] text-[13px] font-normal leading-[1.55] text-black sm:max-w-[20rem] sm:text-sm sm:leading-relaxed lg:max-w-[22rem]">
+            A little site to record my favourite places to visit.
+          </p>
+          <div className="mt-8 max-w-[16.5rem] sm:max-w-[20rem] lg:max-w-[22rem]">
+            <label className="sr-only" htmlFor="city-search">
+              Search for a city
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 z-[1] h-[15px] w-[15px] -translate-y-1/2 text-black/30"
+                strokeWidth={1.75}
+                aria-hidden
+              />
+              <input
+                id="city-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search for a city/country"
+                className={cn(
+                  "font-landing-search w-full rounded-full border border-black/15",
+                  "bg-white py-2.5 pl-10 pr-4",
+                  "text-sm text-black placeholder:text-black/35",
+                  "outline-none transition",
+                  "focus:border-black/25 focus:ring-0",
+                )}
+                autoComplete="off"
+              />
+            </div>
+          </div>
+          <Link
+            to="/admin"
+            className="mt-10 text-[11px] font-medium uppercase tracking-[0.14em] text-black/35 transition hover:text-black lg:mt-auto lg:pt-6"
+          >
+            Admin
+          </Link>
         </div>
-        <Link
-          to="/admin"
-          className="mt-8 inline-block text-xs font-medium uppercase tracking-wider text-stone-400 transition hover:text-black"
-        >
-          Admin
-        </Link>
       </aside>
 
-      <main className="flex-1 min-w-0 min-h-0 overflow-y-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-14">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 lg:mx-0 lg:max-w-xl xl:max-w-2xl">
+      <main
+        className={cn(
+          "flex-1 min-h-0 min-w-0 overflow-y-auto",
+          "px-5 py-8 sm:px-8",
+          "lg:py-10 lg:pl-12 lg:pr-8 xl:pl-16 xl:pr-10",
+        )}
+      >
+        <div className="mx-auto flex w-full max-w-[min(100%,64rem)] flex-col gap-[1.08rem] sm:gap-[1.26rem] lg:mx-0 lg:ml-auto lg:mr-0 lg:max-w-[612px]">
           {filtered.length === 0 ? (
-            <p className="text-sm text-stone-500">
+            <p className="text-sm text-black/50">
               No cities match &ldquo;{query}&rdquo;. Try another search.
             </p>
           ) : (
@@ -73,8 +101,8 @@ export function LandingPage() {
                   navigate(`/country/${country.id}/city/${city.id}`)
                 }
                 className={cn(
-                  "group relative w-full overflow-hidden rounded-none text-left",
-                  "aspect-[20/9] sm:aspect-[2/1] min-h-[140px]",
+                  "group font-landing-city relative h-[172.8px] w-full max-w-[612px] cursor-pointer overflow-hidden rounded-none text-left",
+                  "ring-0 transition-transform duration-200 ease-out hover:opacity-95",
                 )}
               >
                 <img
@@ -83,14 +111,17 @@ export function LandingPage() {
                   className="absolute inset-0 h-full w-full object-cover"
                 />
                 <div
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/25 to-black/10"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/40"
                   aria-hidden
                 />
-                <div
-                  className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20"
-                  aria-hidden
-                />
-                <span className="absolute inset-0 z-[1] flex items-center justify-center px-4 text-center font-landing-city text-3xl font-bold uppercase tracking-[0.12em] text-white drop-shadow-sm sm:text-4xl md:text-5xl">
+                <span
+                  className={cn(
+                    "absolute inset-0 z-[1] flex items-center justify-center",
+                    "px-[0.72rem] text-center",
+                    "font-landing-city text-[34.56px] font-normal leading-none uppercase",
+                    "text-white",
+                  )}
+                >
                   {city.name}
                 </span>
               </button>

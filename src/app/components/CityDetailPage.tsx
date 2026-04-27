@@ -8,6 +8,10 @@ import {
   recommendationMatchesTab,
   shortLocationLine,
 } from "../data/recommendations";
+import {
+  getRecommendationThumbnailUrl,
+  isGooglePlaceThumbnail,
+} from "../../lib/googlePlacePhoto";
 import { cn } from "./ui/utils";
 
 const TABS: TabCategory[] = ["restaurants", "hotels", "sights"];
@@ -18,9 +22,51 @@ const TAB_IDLE: Record<TabCategory, string> = {
   sights: "bg-[#e5dff5] text-black",
 };
 
-function thumbnailForRec(rec: Recommendation): string {
-  if (rec.image) return rec.image;
+/** Same typography as the site title on `LandingPage` (Inter, regular, stacked lines). */
+function CityPageTitle({ cityName }: { cityName: string }) {
+  const words = cityName
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.toUpperCase())
+    .filter(Boolean);
+  return (
+    <h1
+      className="font-landing-title text-[1.75rem] !font-normal leading-[0.95] tracking-[-0.02em] sm:text-4xl sm:leading-[0.96]"
+    >
+      {words.map((w, i) => (
+        <span
+          key={`${w}-${i}`}
+          className={cn("block uppercase", i > 0 && "mt-0.5")}
+        >
+          {w}
+        </span>
+      ))}
+    </h1>
+  );
+}
+
+function picsumForRec(rec: Recommendation): string {
   return `https://picsum.photos/seed/${encodeURIComponent(rec.id)}/280/224`;
+}
+
+function RecCardThumbnail({ rec }: { rec: Recommendation }) {
+  const [src, setSrc] = useState(() => getRecommendationThumbnailUrl(rec));
+  const fallback = picsumForRec(rec);
+
+  useEffect(() => {
+    setSrc(getRecommendationThumbnailUrl(rec));
+  }, [rec]);
+
+  return (
+    <img
+      src={src}
+      alt=""
+      className="h-full w-full object-cover"
+      onError={() => {
+        if (src !== fallback) setSrc(fallback);
+      }}
+    />
+  );
 }
 
 export function CityDetailPage() {
@@ -73,11 +119,9 @@ export function CityDetailPage() {
     );
   }
 
-  const titleWords = currentCity.name.toUpperCase().split(/\s+/).filter(Boolean);
-
   return (
-    <div className="flex min-h-dvh flex-1 flex-col bg-white text-black">
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-stone-100 px-4 py-3 sm:px-6">
+    <div className="flex min-h-dvh flex-1 flex-col bg-white text-black antialiased">
+      <header className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <button
           type="button"
           onClick={() => navigate("/")}
@@ -94,33 +138,24 @@ export function CityDetailPage() {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="shrink-0 px-4 pt-4 pb-2 lg:hidden">
-          <h1 className="font-sans text-3xl font-bold uppercase leading-none tracking-tight">
-            {currentCity.name}
-          </h1>
+        <div className="shrink-0 px-4 pt-4 pb-2 sm:px-6 sm:pt-6 lg:hidden">
+          <CityPageTitle cityName={currentCity.name} />
         </div>
 
-        <aside className="hidden shrink-0 flex-col items-start gap-0.5 py-8 pl-6 pr-2 lg:flex lg:w-[4.5rem] xl:w-32">
-          {titleWords.map((w, i) => (
-            <span
-              key={`${w}-${i}`}
-              className="font-sans text-[1.35rem] font-bold uppercase leading-[0.92] tracking-tight xl:text-4xl"
-            >
-              {w}
-            </span>
-          ))}
+        <aside className="hidden w-full max-w-sm shrink-0 flex-col items-start py-8 pl-6 pr-4 sm:pl-8 lg:flex lg:min-h-0 lg:w-[min(30%,20rem)] lg:pl-10 lg:pr-6">
+          <CityPageTitle cityName={currentCity.name} />
         </aside>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col px-3 pb-4 sm:px-5 lg:flex-row lg:gap-0 lg:px-6 lg:pb-8">
           <div className="shrink-0 lg:hidden">
-            <div className="flex gap-2 overflow-x-auto pb-3 pt-1 [-webkit-overflow-scrolling:touch]">
+            <div className="flex gap-1.5 overflow-x-auto pb-3 pt-1 [-webkit-overflow-scrolling:touch]">
               {TABS.map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setTab(t)}
                   className={cn(
-                    "shrink-0 rounded-full px-4 py-2 text-[11px] font-mono-ui uppercase tracking-[0.08em] transition touch-manipulation",
+                    "inline-flex h-16 shrink-0 items-center justify-center rounded-full px-3 text-[11px] font-mono-ui uppercase tracking-[0.08em] transition touch-manipulation",
                     tab === t
                       ? "bg-black text-white"
                       : "bg-stone-200 text-black active:bg-stone-300",
@@ -146,11 +181,7 @@ export function CityDetailPage() {
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
                       <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl sm:h-24 sm:w-28">
-                        <img
-                          src={thumbnailForRec(rec)}
-                          alt=""
-                          className="h-full w-full object-cover"
-                        />
+                        <RecCardThumbnail rec={rec} />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
@@ -178,10 +209,17 @@ export function CityDetailPage() {
                   </article>
                 ))
               )}
+              {filteredRecs.length > 0 &&
+                filteredRecs.some((r) => isGooglePlaceThumbnail(r)) && (
+                  <p className="mt-6 text-center font-sans text-[10px] text-stone-400">
+                    Place images use Google when available. Follow each place&apos;s
+                    terms and Google Maps Platform rules.
+                  </p>
+                )}
             </div>
           </main>
 
-          <aside className="mt-4 hidden w-16 shrink-0 flex-col gap-0 self-stretch py-6 pl-2 lg:mt-0 lg:flex xl:w-[4.5rem]">
+          <aside className="mt-4 hidden w-16 shrink-0 flex-col justify-start gap-1 self-stretch py-2 pl-2 lg:mt-0 lg:flex xl:w-[4.5rem]">
             {TABS.map((t) => {
               const active = tab === t;
               return (
@@ -190,7 +228,7 @@ export function CityDetailPage() {
                   type="button"
                   onClick={() => setTab(t)}
                   className={cn(
-                    "flex min-h-[5.5rem] flex-1 items-center justify-center rounded-r-xl border py-4 transition touch-manipulation",
+                    "flex h-32 w-full shrink-0 items-center justify-center overflow-hidden rounded-r-xl border transition touch-manipulation",
                     active
                       ? "z-[1] border-stone-200 bg-white shadow-sm"
                       : cn(

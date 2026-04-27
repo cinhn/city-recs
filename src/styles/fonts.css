@@ -12,13 +12,13 @@
   font-family: "IBM Plex Mono", ui-monospace, monospace;
 }
 
-/** Landing page */
+/** Landing page (quote multi-word family names so browsers don’t split them) */
 .font-landing-title {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
 }
 
 .font-landing-city {
-  font-family: "Inclusive Sans", system-ui, sans-serif;
+  font-family: "Inclusive Sans", system-ui, -apple-system, sans-serif;
 }
 
 .font-landing-search {
